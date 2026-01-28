@@ -17,6 +17,10 @@ app.use(express.json());
 
 
 // routes 
+app.get("/",(req,res) => 
+    {
+        res.send('Server is running!')
+    });
 app.use("/users", userRoute);
 app.use("/blogs", blogRoute)
 
