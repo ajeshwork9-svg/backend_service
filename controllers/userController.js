@@ -65,16 +65,11 @@ export const RegoisterUserController = async (req, res) => {
 
         )
 
-        res.status(201).set.cookie("token",token,
-            {
-                httpOnly : true,
-                secure : true,
-                samesite: "none",
-                maxAge : 7 * 24 * 60 * 60 * 1000
-            }).json({
+        res.status(201).json({
 
             message: "Registeration Completed Succesfully",
-            success: true
+            success: true,
+            user : newUser.id,
         })
     
 }
@@ -103,16 +98,12 @@ export const LoginUserController = async (req, res) => {
 
         )
 
-       return res.status(201).cookie("token",token,
-            {
-                httpOnly : true,
-                secure : true,
-                samesite: "none",
-                maxAge : 7 * 24 * 60 * 60 * 1000
-            }).json({
+         return res.status(201).json({
 
             message: "Login Succesfull",
             success: true,
+            token : token,
+            id : existingUser.id,
             
         })
 
