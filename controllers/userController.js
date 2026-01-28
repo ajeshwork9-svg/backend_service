@@ -7,7 +7,7 @@ import jwt from "jsonwebtoken"
 export const getUser = async (req, res) => {
     
         const oneuser = await User.find().select('-password');
-        return res.status(200).json({ usser: oneuser, message: "User has send" });
+        return res.status(200).json({ usser: oneuser, message: "User has send",success:true });
 
 
    
@@ -65,19 +65,17 @@ export const RegoisterUserController = async (req, res) => {
 
         )
 
-        res.status(201).set('authorization', `Bearer ${token}`).json({
+        res.status(201).set.cookie("token",token,
+            {
+                httpOnly : true,
+                secure : true,
+                samesite: "none",
+                maxAge : 7 * 24 * 60 * 60 * 1000
+            }).json({
 
             message: "Registeration Completed Succesfully",
-            user:
-            {
-
-                id: newUser.id,
-                name: newUser.name,
-                email: newUser.email,
-
-            }
+            success: true
         })
-
     
 }
 
@@ -105,17 +103,17 @@ export const LoginUserController = async (req, res) => {
 
         )
 
-        return res.status(201).set('authoriztion', `Bearer ${token}`).json({
+       return res.status(201).cookie("token",token,
+            {
+                httpOnly : true,
+                secure : true,
+                samesite: "none",
+                maxAge : 7 * 24 * 60 * 60 * 1000
+            }).json({
 
             message: "Login Succesfull",
-            user:
-            {
-
-                id: existingUser.id,
-                name: existingUser.name,
-                email: existingUser.email,
-
-            }
+            success: true,
+            
         })
 
    
