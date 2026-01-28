@@ -7,6 +7,7 @@ const route = express();
 
 //get all users
 route.get("/",protect,asyncHandler(getUser))
+
 //get one user
 route.get("/:email",protect,asyncHandler(getOneUser))
 

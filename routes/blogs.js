@@ -7,6 +7,7 @@ const route = express();
 
 //get all Blogs for admin
 route.get("/access-users-admin",protect,asyncHandler(getBlogsController))
+
 // //get one user
 route.get("/get-one-blog/:id",protect,asyncHandler(getoneBlogConntroller))
 

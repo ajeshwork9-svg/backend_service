@@ -21,7 +21,9 @@ app.get("/",(req,res) =>
     {
         res.send('Server is running!')
     });
+
 app.use("/users", userRoute);
+
 app.use("/blogs", blogRoute)
 
 // server
