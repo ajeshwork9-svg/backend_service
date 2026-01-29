@@ -8,12 +8,35 @@ export const getUser = async (req, res) => {
 
     const { page = 1, limit = 10 } = req.query;
     const Skip = (Number(page) - 1) * Number(limit)
+        
+    const [users, totalUsers] = await Promise.all([
+    User.find()
+      .select("-password")
+      .sort({ createdAt: -1 })
+      .skip(Skip)
+      .limit(Number(limit))
+      .lean(),
 
-    const users = await User.find().select('-password')
-        .sort({ createdAt: -1 })
-        .skip(Skip)
-        .limit(Number(limit));
-    return res.status(200).json({ user: users, message: "User has send", success: true });
+    User.countDocuments()
+  ]);
+
+    // const [users,totalusers] = await User.find().select('-password')
+    //     .sort({ createdAt: -1 })
+    //     .skip(Skip)
+    //     .limit(Number(limit));
+    return res.status(200).json({
+    success: true,
+    message: "Users fetched successfully",
+    data: users,
+    pagination: {
+      totalUsers,
+      currentPage: Number(page),
+      totalPages: Math.ceil(totalUsers / limit),
+      limit: Number(limit),
+      hasNextPage: Skip + users.length < totalUsers,
+      hasPrevPage: Number(page) > 1
+    }
+  });
 
 }
 
@@ -31,6 +54,7 @@ export const getOneUser = async (req, res) => {
     return res.status(200).json({
         message: 'User found',
         user: validUser,
+
     });
 
 };
