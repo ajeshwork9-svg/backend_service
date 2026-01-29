@@ -13,9 +13,7 @@ export const  DashboardStatController = async(req,res) =>
         .sort({createdAt : -1})
         .limit(5)
 
-        const latestBlog = await Blogs.find({})
-            .sort({createdAt:-1})
-            .limit(5)
+
         
         const BlogsBycategories = await Blogs.aggregate(
             [
@@ -30,7 +28,7 @@ export const  DashboardStatController = async(req,res) =>
 
         return res.status(200).json({Message :  "State Deliver Succesfully !", success :true, stats : 
             {
-                totalusers,totalactiveUsers,totalblogs,latestUser,latestBlog,BlogsBycategories
+                totalusers,totalactiveUsers,totalblogs,latestUser,BlogsBycategories
             }
         }
     )}

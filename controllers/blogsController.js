@@ -29,11 +29,12 @@ export const createBlogController = async (req, res) => {
 export const getallBlogsController = async (req, res) => {
     const { page = 1, limit = 10 } = req.query
     const Skip = (Number(page) - 1) * Number(limit);
-    const [data, totalblogs] = await Promise.all([Blogs.find({}), Blogs.countDocuments()
+    const [data, totalblogs] = await Promise.all([Blogs.find({})
         .sort({ createdAt: -1 })
         .skip(Skip)
         .limit(Number(limit))
-        .lean()
+        .lean(),
+         Blogs.countDocuments()
     ])
 
     return res.status(201).json({
