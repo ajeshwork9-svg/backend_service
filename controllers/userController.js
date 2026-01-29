@@ -7,8 +7,7 @@ import jwt from "jsonwebtoken"
 export const getUser = async (req, res) => {
     
         const oneuser = await User.find().select('-password');
-        return res.status(200).json({ usser: oneuser, message: "User has send" });
-
+        return res.status(200).json({ usser: oneuser, message: "User has send",success:true });
 
 
 }
@@ -67,20 +66,12 @@ export const RegoisterUserController = async (req, res) => {
 
     )
 
-        res.status(201).set('authorization', `Bearer ${token}`).json({
+    res.status(201).json({
 
-            message: "Registeration Completed Succesfully",
-            user:
-            {
-
-                id: newUser.id,
-                name: newUser.name,
-                email: newUser.email,
-
-            }
-        })
-
-    
+        message: "Registeration Completed Succesfully",
+        success: true,
+        user: newUser.id,
+    })
 }
 
 //login    (http://localhost:5000/api/users/login)
@@ -107,19 +98,14 @@ export const LoginUserController = async (req, res) => {
 
     )
 
-        return res.status(201).set('authoriztion', `Bearer ${token}`).json({
+    return res.status(201).json({
 
-            message: "Login Succesfull",
-            user:
-            {
+        message: "Login Succesfull",
+        success: true,
+        token: token,
+        id: existingUser.id,
 
-                id: existingUser.id,
-                name: existingUser.name,
-                email: existingUser.email,
-
-            }
-        })
-
+    })
 
 }
 
@@ -234,4 +220,9 @@ export const DeleteUserController = async (req, res) => {
     return res.status(200).json({ message: 'User deleted successfully', data: deletedUser });
 
 
+
+        return res.status(200).json({ message: 'User deleted successfully', data: deletedUser });
+        
+    
 }
+
