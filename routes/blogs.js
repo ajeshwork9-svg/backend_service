@@ -6,7 +6,7 @@ import protect from "../middlewares/auth.js";
 const route = express();
 
 //get all Blogs for admin
-route.get("/access-users-admin",protect,asyncHandler(getBlogsController))
+route.get("/access-users-admin",protect,asyncHandler(getallBlogsController))
 
 // //get one user
 route.get("/get-one-blog/:id",protect,asyncHandler(getoneBlogConntroller))
