@@ -40,7 +40,7 @@ export const getOneUser = async (req, res) => {
 //create user  (http://localhost:5000/api/users/register)
 export const RegoisterUserController = async (req, res) => {
 
-    const { email, password, role,status } = req.body;
+    const { name, email, password, role,status } = req.body;
     if (!email || !password) {
         return res.status(404).json({ message: "Name,Email & Password are required !" })
     }
