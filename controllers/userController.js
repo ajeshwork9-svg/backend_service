@@ -8,35 +8,35 @@ export const getUser = async (req, res) => {
 
     const { page = 1, limit = 10 } = req.query;
     const Skip = (Number(page) - 1) * Number(limit)
-        
-    const [users, totalUsers] = await Promise.all([
-    User.find()
-      .select("-password")
-      .sort({ createdAt: -1 })
-      .skip(Skip)
-      .limit(Number(limit))
-      .lean(),
 
-    User.countDocuments()
-  ]);
+    const [users, totalUsers] = await Promise.all([
+        User.find()
+            .select("-password")
+            .sort({ createdAt: -1 })
+            .skip(Skip)
+            .limit(Number(limit))
+            .lean(),
+
+        User.countDocuments()
+    ]);
 
     // const [users,totalusers] = await User.find().select('-password')
     //     .sort({ createdAt: -1 })
     //     .skip(Skip)
     //     .limit(Number(limit));
     return res.status(200).json({
-    success: true,
-    message: "Users fetched successfully",
-    data: users,
-    pagination: {
-      totalUsers,
-      currentPage: Number(page),
-      totalPages: Math.ceil(totalUsers / limit),
-      limit: Number(limit),
-      hasNextPage: Skip + users.length < totalUsers,
-      hasPrevPage: Number(page) > 1
-    }
-  });
+        pagination: {
+            totalUsers,
+            currentPage: Number(page),
+            totalPages: Math.ceil(totalUsers / limit),
+            limit: Number(limit),
+            hasNextPage: Skip + users.length < totalUsers,
+            hasPrevPage: Number(page) > 1
+        },
+        success: true,
+        message: "Users fetched successfully",
+        data: users
+    });
 
 }
 
@@ -177,68 +177,68 @@ export const updatePassword = async (req, res) => {
 }
 //Update all fieldss
 export const updateProfileController = async (req, res) => {
-  const { id } = req.params;
-  const { name, email, password, role, status } = req.body;
+    const { id } = req.params;
+    const { name, email, password, role, status } = req.body;
 
-  // Email must always be provided
-  if (!email) {
-    return res.status(400).json({
-      success: false,
-      message: "Email is required"
-    });
-  }
-
-  // Check user exists
-  const user = await User.findById(id);
-  if (!user) {
-    return res.status(404).json({
-      success: false,
-      message: "User not found"
-    });
-  }
-
-  // If email is changed, check uniqueness
-  if (email !== user.email) {
-    const emailExists = await User.findOne({ email });
-    if (emailExists) {
-      return res.status(409).json({
-        success: false,
-        message: "This email is already registered"
-      });
+    // Email must always be provided
+    if (!email) {
+        return res.status(400).json({
+            success: false,
+            message: "Email is required"
+        });
     }
-  }
 
-  // Build update object
-  const updateData = {
-    email // always updated (same or new)
-  };
-
-  if (name) updateData.name = name;
-  if (role) updateData.role = role;
-  if (status) updateData.status = status;
-
-  if (password) {
-    if (password.length < 6) {
-      return res.status(400).json({
-        success: false,
-        message: "Password must be at least 6 characters"
-      });
+    // Check user exists
+    const user = await User.findById(id);
+    if (!user) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found"
+        });
     }
-    updateData.password = await bcrypt.hash(password, 10);
-  }
 
-  // Update
-  const updatedUser = await User.findByIdAndUpdate(
-    id,
-    { $set: updateData },
-    { new: true, runValidators: true }
-  ).select("-password");
+    // If email is changed, check uniqueness
+    if (email !== user.email) {
+        const emailExists = await User.findOne({ email });
+        if (emailExists) {
+            return res.status(409).json({
+                success: false,
+                message: "This email is already registered"
+            });
+        }
+    }
 
-  return res.status(200).json({
-    success: true,
-    message: "Profile updated successfully",
-    data: updatedUser
-  });
+    // Build update object
+    const updateData = {
+        email // always updated (same or new)
+    };
+
+    if (name) updateData.name = name;
+    if (role) updateData.role = role;
+    if (status) updateData.status = status;
+
+    if (password) {
+        if (password.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 6 characters"
+            });
+        }
+        updateData.password = await bcrypt.hash(password, 10);
+    }
+
+    // Update
+    const updatedUser = await User.findByIdAndUpdate(
+        id,
+        { $set: updateData },
+        { new: true, runValidators: true }
+    ).select("-password");
+
+    return res.status(200).json({
+        success: true,
+        message: "Profile updated successfully",
+        data: updatedUser
+    });
 };
 
 

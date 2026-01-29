@@ -12,7 +12,7 @@ route.get("/getAllBlogs",protect,asyncHandler(getallBlogsController))
 route.get("/getBlog/:id",protect,asyncHandler(getoneBlogConntroller))
 
 //filter by category
-
+route.get("/",protect,asyncHandler(getsearchBlogsController))
 // create blog
 route.post("/add",protect,asyncHandler(createBlogController))
 
