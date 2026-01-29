@@ -13,7 +13,7 @@ export const getUser = async (req, res) => {
         .sort({ createdAt: -1 })
         .skip(Skip)
         .limit(Number(limit));
-    return res.status(200).json({ usser: oneuser, message: "User has send", success: true });
+    return res.status(200).json({ user: users, message: "User has send", success: true });
 
 }
 
@@ -103,7 +103,7 @@ export const LoginUserController = async (req, res) => {
 
     )
 
-    return res.status(201).json({
+    return res.status(200).json({
 
         message: "Login Succesfull",
         success: true,

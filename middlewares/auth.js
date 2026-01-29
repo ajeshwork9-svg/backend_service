@@ -18,13 +18,12 @@ const protect = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWTSECRETKEY);
-    req.user = 
-    {
-      id : decoded.id,
-      role : decoded.role,
-      email : decoded.email,
+    req.user = {
+    id : decoded.id,
     };
-    console.log("userid :",req.user)
+    console.log(decoded)
+    
+    console.log("userid :",req.user.id)
     next();
   } catch (error) {
     res.status(401).json({ message: 'Token invalid' });
