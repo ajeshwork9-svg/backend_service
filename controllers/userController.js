@@ -148,7 +148,7 @@ export const updatePassword = async (req, res) => {
 }
 //Update all fieldss
 export const updateProfileController = async (req, res) => {
-    const userId = req.user.id; // from auth middleware
+    const {id} = req.params; // from auth middleware
     
     const { name, email, password, role, status } = req.body;
 
@@ -183,7 +183,7 @@ export const updateProfileController = async (req, res) => {
     // }
 
     const updatedUser = await User.findByIdAndUpdate(
-        userId,
+        id,
         { $set: updateData },
         { new: true, runValidators: true }
     ).select("-password");
