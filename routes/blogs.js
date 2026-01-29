@@ -1,21 +1,34 @@
 import express from "express";
-import { createBlogController,getBlogsController, getoneBlogConntroller } from "../controllers/blogsController.js";
+import { createBlogController,getsearchBlogsController, getoneBlogConntroller, updateController, DeleteBlogController,getallBlogsController} from "../controllers/blogsController.js";
 import { asyncHandler } from "../util/async-handler.js";
 import protect from "../middlewares/auth.js";
 
 const route = express();
 
 //get all Blogs for admin
-route.get("/access-users-admin",protect,asyncHandler(getBlogsController))
+route.get("/getAllBlogs",protect,asyncHandler(getallBlogsController))
 
-// //get one user
-route.get("/get-one-blog/:id",protect,asyncHandler(getoneBlogConntroller))
+//search &filter
+route.get("/",protect,asyncHandler(getsearchBlogsController))
 
-// route.post("/update/:id",protect,asyncHandler(createBlogController))
+// //get one blog
+route.get("/getBlog/:id",protect,asyncHandler(getoneBlogConntroller))
 
-// route.put("/updatePassword/:email",protect,asyncHandler(updatePassword))
+//filter by category
 
-// route.delete("/deleteuser/:id",protect,asyncHandler(DeleteUserController))
+// create blog
+route.post("/add",protect,asyncHandler(createBlogController))
 
 
+//update blog                        --->added 14:53
+route.put("/update/:id",protect,asyncHandler(updateController))
+
+
+//delete blog
+route.delete("/delete/:id",protect,asyncHandler(DeleteBlogController))
+            
+//update blogs
+route.get("/",protect,asyncHandler(getsearchBlogsController))
+
+//<----
 export default route;

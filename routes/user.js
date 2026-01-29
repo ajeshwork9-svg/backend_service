@@ -1,5 +1,5 @@
 import express from "express";
-import { RegoisterUserController,LoginUserController,getUser,getOneUser,updatePassword,DeleteUserController} from "../controllers/userController.js";
+import { RegoisterUserController,updateProfileController,LoginUserController,getUser,getOneUser,updatePassword,DeleteUserController} from "../controllers/userController.js";
 import protect from "../middlewares/auth.js";
 import { asyncHandler } from "../util/async-handler.js";
 
@@ -9,13 +9,15 @@ const route = express();
 route.get("/",protect,asyncHandler(getUser))
 
 //get one user
-route.get("/:email",protect,asyncHandler(getOneUser))
+route.get("/:id",protect,asyncHandler(getOneUser))
 
 route.post("/register",asyncHandler(RegoisterUserController))
 
-route.post("/Login", asyncHandler(LoginUserController))
+route.post("/login", asyncHandler(LoginUserController))
 
-route.put("/updatePassword/:email",protect,asyncHandler(updatePassword))
+route.put("/updateprofile/:id",protect,updateProfileController)
+
+route.put("/updatePassword/:id",protect,asyncHandler(updatePassword))
 
 route.delete("/deleteuser/:id",protect,asyncHandler(DeleteUserController))
 

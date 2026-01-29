@@ -7,12 +7,18 @@ const postSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
-    tittle: {
+    category: {
+    type: String,
+    required: true,
+    lowercase: true,
+    enum: ["tech", "lifestyle", "education", "business", "philosophy"]
+},
+    title: {
       type: String,
       required: true,
       trim: true,
     },
-    description: {
+    content: {
       type: String,
       required: true,
       trim: true,
