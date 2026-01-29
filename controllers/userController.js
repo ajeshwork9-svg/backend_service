@@ -5,10 +5,15 @@ import jwt from "jsonwebtoken"
 
 //get all user
 export const getUser = async (req, res) => {
-    
-        const oneuser = await User.find().select('-password');
-        return res.status(200).json({ usser: oneuser, message: "User has send",success:true });
 
+    const { page = 1, limit = 10 } = req.query;
+    const Skip = (Number(page) - 1) * Number(limit)
+
+    const users = await User.find().select('-password')
+        .sort({ createdAt: -1 })
+        .skip(Skip)
+        .limit(Number(limit));
+    return res.status(200).json({ usser: oneuser, message: "User has send", success: true });
 
 }
 
@@ -40,7 +45,7 @@ export const getOneUser = async (req, res) => {
 //create user  (http://localhost:5000/api/users/register)
 export const RegoisterUserController = async (req, res) => {
 
-    const { name, email, password, role,status } = req.body;
+    const { name, email, password, role, status } = req.body;
     if (!email || !password) {
         return res.status(404).json({ message: "Name,Email & Password are required !" })
     }
@@ -54,7 +59,7 @@ export const RegoisterUserController = async (req, res) => {
         name,
         email,
         password: hasshedpswrd,
-        role ,
+        role,
         status
     })
     console.log("User", newUser)
@@ -148,58 +153,68 @@ export const updatePassword = async (req, res) => {
 }
 //Update all fieldss
 export const updateProfileController = async (req, res) => {
-    const {id} = req.params; // from auth middleware
-    
-    const { name, email, password, role, status } = req.body;
+  const { id } = req.params;
+  const { name, email, password, role, status } = req.body;
 
-    const updateData = {};
-    if (!email)
-    {
-        return res.status(404).json({message: "Email is required", success : false})
-    }
-
-    if (name) updateData.name = name;
-    if (email) updateData.email = email;
-    if (role) updateData.role = role;
-    if (status) updateData.status = status;
-
-    
-
-    if (password) {
-        if (password.length < 6) {
-            return res.status(400).json({
-                success: false,
-                message: "Password must be at least 6 characters"
-            });
-        }
-        updateData.password = await bcrypt.hash(password, 10);
-    }
-
-    // if (Object.keys(updateData).length === 0) {
-    //     return res.status(400).json({
-    //         success: false,
-    //         message: "Nothing to update"
-    //     });
-    // }
-
-    const updatedUser = await User.findByIdAndUpdate(
-        id,
-        { $set: updateData },
-        { new: true, runValidators: true }
-    ).select("-password");
-
-    if (!updatedUser) {
-        return res.status(404).json({
-            success: false,
-            message: "User not found"
-        });
-    }
-
-    return res.status(200).json({
-        success: true,
-        message: "Profile updated successfully",
-        data: updatedUser
+  // Email must always be provided
+  if (!email) {
+    return res.status(400).json({
+      success: false,
+      message: "Email is required"
     });
+  }
+
+  // Check user exists
+  const user = await User.findById(id);
+  if (!user) {
+    return res.status(404).json({
+      success: false,
+      message: "User not found"
+    });
+  }
+
+  // If email is changed, check uniqueness
+  if (email !== user.email) {
+    const emailExists = await User.findOne({ email });
+    if (emailExists) {
+      return res.status(409).json({
+        success: false,
+        message: "This email is already registered"
+      });
+    }
+  }
+
+  // Build update object
+  const updateData = {
+    email // always updated (same or new)
+  };
+
+  if (name) updateData.name = name;
+  if (role) updateData.role = role;
+  if (status) updateData.status = status;
+
+  if (password) {
+    if (password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 6 characters"
+      });
+    }
+    updateData.password = await bcrypt.hash(password, 10);
+  }
+
+  // Update
+  const updatedUser = await User.findByIdAndUpdate(
+    id,
+    { $set: updateData },
+    { new: true, runValidators: true }
+  ).select("-password");
+
+  return res.status(200).json({
+    success: true,
+    message: "Profile updated successfully",
+    data: updatedUser
+  });
 };
 
 
@@ -221,8 +236,8 @@ export const DeleteUserController = async (req, res) => {
 
 
 
-        return res.status(200).json({ message: 'User deleted successfully', data: deletedUser });
-        
-    
+    return res.status(200).json({ message: 'User deleted successfully', data: deletedUser });
+
+
 }
 

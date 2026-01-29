@@ -7,7 +7,7 @@ export function asyncHandler(fn){
         }catch(error)
         {
             console.log("Error : ", error)
-            return res.status(500).json({error: "Internal Server Error!"});
+            return res.status(500).json({error: "Internal Server Error!", message : error.message});
 
         }
     }

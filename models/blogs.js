@@ -30,4 +30,10 @@ const postSchema = new mongoose.Schema(
   }
 );
 
+postSchema.index(
+  {
+    title : "text",
+    content  : "text"
+  })
+
 export default mongoose.model("Blogs", postSchema);

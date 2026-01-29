@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import connectDB from '../config/db.js';
 import userRoute from '../routes/user.js'
 import blogRoute from '../routes/blogs.js'
+import adminRoute from '../routes/admin.route.js'
 
 dotenv.config();
 connectDB()
@@ -24,13 +25,15 @@ app.get("/",(req,res) =>
 
 app.use("/users", userRoute);
 
+app.use("/api/dashboard",adminRoute)
+
 app.use("/blogs", blogRoute)
 
 // server
-// const PORT = process.env.PORT || 5000;
-// app.listen(PORT, () => {
-//   console.log(`Server running on port ${PORT}`);
-// });
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
 
 
-export default app; // Vercel
+// export default app; // Vercel

@@ -28,14 +28,18 @@ export const createBlogController = async (req, res) => {
 //get all 
 export const getallBlogsController = async (req,res) =>
 {
-    
-        const data = await Blogs.find({});
+        const {page=1, limit=5} = req.query
+        const Skip = (Number(page)-1) * Number(limit);
+        const data = await Blogs.find({})
+        .sort({createdAt : -1})
+        .skip(Skip)
+        .limit(Number(limit));
         return res.status(201).json({message : "All Blogs !", success : true, data : data})
 }
 
 //get search and filter
 export const getsearchBlogsController = async (req, res) => {
-    const {search,category,page=1,limit=10}= req.query;
+    const {search,category,page=1,limit=5}= req.query;
 
     const query = {}
    
@@ -84,7 +88,7 @@ export const getoneBlogConntroller = async (req, res) => {
 //update one
 export const updateController = async (req, res) => {
     const { id } = req.params
-    const { title, content } = req.body;
+    const { title, content, category } = req.body;
     if (!id) {
         return res.status(404).json(
             {
@@ -99,6 +103,10 @@ export const updateController = async (req, res) => {
     if (content) {
         updateData.content = content;
     };
+    if (category)
+    {
+        updateData.category = category;
+    }
     const updatedBlog = await Blogs.findByIdAndUpdate(
         id,
 
