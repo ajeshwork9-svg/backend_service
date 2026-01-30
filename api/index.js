@@ -33,10 +33,10 @@ app.use("/api/users",userRoute);
 app.use("/api/blogs", blogRoute);
 
 // server
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// const PORT = process.env.PORT || 5000;
+// app.listen(PORT, () => {
+//   console.log(`Server running on port ${PORT}`);
+// });
 
 
-// export default app; // Vercel
+export default app; // Vercel

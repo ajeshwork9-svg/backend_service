@@ -194,41 +194,41 @@ export const LoginUserController = async (req, res) => {
 
 
 //update   (http://localhost:5000/api/users/updatePassword/:email)
-export const updatePassword = async (req, res) => {
-    const { id } = req.params
-    const { oldpassword, newpassword } = req.body;
-    //const { oldpassword, newpassword } = req.body;
+// export const updatePassword = async (req, res) => {
+//     const { id } = req.body
+//     const { oldpassword, newpassword } = req.body;
+//     //const { oldpassword, newpassword } = req.body;
 
-    if (!oldpassword || !newpassword) {
-        return res.status(400).json({ error: 'Old and new passwords are required' });
-    }
+//     if (!oldpassword || !newpassword) {
+//         return res.status(400).json({ error: 'Old and new passwords are required' });
+//     }
 
-    if (newpassword.length < 6) {
-        return res.status(400).json({ error: 'New password must be at least 6 characters' });
-    }
+//     if (newpassword.length < 6) {
+//         return res.status(400).json({ error: 'New password must be at least 6 characters' });
+//     }
 
-    const user = await User.findById({ id }).select('+password');
+//     const user = await User.findById({ id }).select('+password');
 
-    if (!user) {
-        return res.status(404).json({ error: 'User not found' });
-    }
+//     if (!user) {
+//         return res.status(404).json({ error: 'User not found' });
+//     }
 
-    // Check if old password is correct
-    const isMatch = await bcrypt.compare(oldpassword, user.password);
-    if (!isMatch) {
-        return res.status(401).json({ error: 'Old password is incorrect' });
-    }
+//     // Check if old password is correct
+//     const isMatch = await bcrypt.compare(oldpassword, user.password);
+//     if (!isMatch) {
+//         return res.status(401).json({ error: 'Old password is incorrect' });
+//     }
 
-    const hashedPassword = await bcrypt.hash(newpassword, 10);
+//     const hashedPassword = await bcrypt.hash(newpassword, 10);
 
-    user.password = hashedPassword
-    await user.save()
-    const userResponse = user.toObject();
-    delete userResponse.password;
-    res.status(200).json({ data: userResponse });
+//     user.password = hashedPassword
+//     await user.save()
+//     const userResponse = user.toObject();
+//     delete userResponse.password;
+//     res.status(200).json({ data: userResponse });
 
 
-}
+// }
 //myProfile update
 export const updatemyProfileController = async (req, res) => {
     const id  = req.user.id;
@@ -340,6 +340,53 @@ export const updateProfileController = async (req, res) => {
         data: updatedUser
     });
 };
+
+//user update password
+export const changeMyPassword = async (req, res) => {
+  const saltRounds = 10;
+  const userId = req.user.id;
+
+  const { oldpassword, newpassword } = req.body;
+
+  if (!oldpassword || !newpassword) {
+    return res.status(400).json({
+      message: "Old password and new password are required",
+      status: false
+    });
+  }
+
+  // 1️⃣ Get user WITH password
+  const user = await User.findById(userId).select("+password");
+
+  if (!user) {
+    return res.status(404).json({
+      message: "User not found",
+      status: false
+    });
+  }
+
+  // 2️⃣ Compare old password
+  const isMatch = await bcrypt.compare(oldpassword, user.password);
+
+  if (!isMatch) {
+    return res.status(401).json({
+      message: "Incorrect old password",
+      status: false
+    });
+  }
+
+  // 3️⃣ Hash new password
+  user.password = await bcrypt.hash(newpassword, saltRounds);
+
+  // 4️⃣ Save updated user
+  await user.save();
+
+  return res.status(200).json({
+    message: "Password updated successfully",
+    status: true
+  });
+};
+
 
 
 //delete   (http://localhost:5000/api/users/deleteuser/:id)
