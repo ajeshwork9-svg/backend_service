@@ -19,7 +19,7 @@ const protect = (req, res, next) => {
   try {
     const decoded = jwt.verify(token, process.env.JWTSECRETKEY);
     req.user = {
-    id : decoded.id,
+    id : decoded.id.toString(),
     };
     console.log(decoded)
     

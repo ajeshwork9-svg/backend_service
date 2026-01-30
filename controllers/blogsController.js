@@ -54,51 +54,65 @@ export const getallBlogsController = async (req, res) => {
     })
 }
 
-//get search and filter
+//filter and search
 export const getsearchBlogsController = async (req, res) => {
-    const { search, category, page = 1, limit = 10 } = req.query;
-
-    const query = {}
-    const Skip = (Number(page) - 1) * Number(limit);
-
-
-    if (search) {
-        query.$text = { $search: search }
-    }
-    if (category) {
-        query.category = category
-    }
-
-    const blogs = await Blogs.find(query)
-        .sort({ createdAt: -1 })
-        .skip(Skip)
-        .limit(Number(limit));
-
-    const totalblogs = blogs.length;
-
-
-    const totalBlogs = await Blogs.countDocuments(query)
-
-
-
-
-    return res.status(200).json(
-        {
+    
+        let { search, filter, page = 1, limit = 10 } = req.query;
+        
+        // Validate inputs
+        page = Math.max(1, parseInt(page) || 1);
+        limit = Math.max(1, parseInt(limit) || 10);
+        const skip = (page - 1) * limit;
+        
+        const query = {};
+        
+        // Text search 
+        if (search && search.trim()) {
+            const searchTerm = search.trim();
+            const escapedSearchTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            
+            query.$or = [
+                { title: { $regex: escapedSearchTerm, $options: 'i' } },
+                { content: { $regex: escapedSearchTerm, $options: 'i' } }
+                // Add more fields if needed
+            ];
+        }
+        
+        // Category filter (works with or without search)
+        if (filter && filter.trim()) {
+            query.category = filter.trim();
+        }
+        
+        //  no search query, this will return ALL blogs
+        // (filter will still be applied if provided)
+        
+        const [blogs, totalBlogs] = await Promise.all([
+            Blogs.find(query)
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit)
+                .lean(),
+            
+            Blogs.countDocuments(query)
+        ]);
+        
+        return res.status(200).json({
             pagination: {
-                limit,
-                totalBlogs,
-                currentPage: Number(page),
-                totalPages: Math.ceil(totalblogs / limit),
-                limit: Number(limit),
-                hasNextPage: Skip + blogs.length < totalblogs,
-                hasPrevPage: Number(page) > 1
-
+                limit: limit,
+                totalBlogs: totalBlogs,
+                currentPage: page,
+                totalPages: Math.ceil(totalBlogs / limit),
+                hasNextPage: skip + blogs.length < totalBlogs,
+                hasPrevPage: page > 1
             },
-            message: "Succesful !",
+            message: blogs.length > 0 
+                ? "Blogs fetched successfully" 
+                : "No blogs found",
             success: true,
-            totalblogs,
-            blogs
-        })
+            data: blogs
+        });
+        
+    
 }
 
 //get one by id 

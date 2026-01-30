@@ -5,6 +5,7 @@ import connectDB from '../config/db.js';
 import userRoute from '../routes/user.js'
 import blogRoute from '../routes/blogs.js'
 import adminRoute from '../routes/admin.route.js'
+import authroute from '../routes/auth.route.js'
 
 dotenv.config();
 connectDB()
@@ -23,11 +24,13 @@ app.get("/",(req,res) =>
         res.send('Server is running!')
     });
 
-app.use("/users", userRoute);
+app.use("/api/auth", authroute);
 
-app.use("/api/dashboard",adminRoute)
+app.use("/api/dashboard",adminRoute);
 
-app.use("/blogs", blogRoute)
+app.use("/api/users",userRoute);
+
+app.use("/api/blogs", blogRoute);
 
 // server
 // const PORT = process.env.PORT || 5000;

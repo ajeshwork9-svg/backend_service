@@ -16,6 +16,13 @@ const UserSchema = new Schema(
   { timestamps: true }
 );
 
+UserSchema.index(
+  {
+    name : "text",
+    email  : "text",
+    role : "text"
+  })
+
 // Avoid recompiling model during hot reload in dev
 const User = mongoose.models.User || mongoose.model("User", UserSchema);
 

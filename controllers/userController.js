@@ -3,43 +3,59 @@ import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 
 
-//get all user
+//get all userexport
 export const getUser = async (req, res) => {
-
-    const { page = 1, limit = 10 } = req.query;
-    const Skip = (Number(page) - 1) * Number(limit)
-
-    const [users, totalUsers] = await Promise.all([
-        User.find()
-            .select("-password")
-            .sort({ createdAt: -1 })
-            .skip(Skip)
-            .limit(Number(limit))
-            .lean(),
-
-        User.countDocuments()
-    ]);
-
-    // const [users,totalusers] = await User.find().select('-password')
-    //     .sort({ createdAt: -1 })
-    //     .skip(Skip)
-    //     .limit(Number(limit));
-    return res.status(200).json({
-        pagination: {
-            totalUsers,
-            currentPage: Number(page),
-            totalPages: Math.ceil(totalUsers / limit),
-            limit: Number(limit),
-            hasNextPage: Skip + users.length < totalUsers,
-            hasPrevPage: Number(page) > 1
-        },
-        success: true,
-        message: "Users fetched successfully",
-        data: users
-    });
-
-}
-
+    
+        let { search, page = 1, limit = 10 } = req.query;
+        
+        page = Math.max(1, parseInt(page) || 1);
+        limit = Math.max(1, parseInt(limit) || 10);
+        const skip = (page - 1) * limit;
+        
+        let query = {};
+        let totalUsers;
+        
+        if (search && search.trim()) {
+            const searchTerm = search.trim();
+            const escapedSearchTerm = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            
+            query = {
+                $or: [
+                    { name: { $regex: `^${escapedSearchTerm}`, $options: 'i' } },
+                    { email: { $regex: `^${escapedSearchTerm}`, $options: 'i' } }
+                ]
+            };
+        }
+        
+        const [users, countResult] = await Promise.all([
+            User.find(query)
+                .select("-password")
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit)
+                .lean(),
+            User.countDocuments(query)
+        ]);
+        
+        totalUsers = countResult;
+        
+        return res.status(200).json({
+            pagination: {
+                totalUsers,
+                currentPage: page,
+                totalPages: Math.ceil(totalUsers / limit),
+                limit: limit,
+                hasNextPage: skip + users.length < totalUsers,
+                hasPrevPage: page > 1
+            },
+            success: true,
+            message: search && search.trim() 
+                ? `Found ${totalUsers} user(s) starting with "${search.trim()}"`
+                : `Showing ${users.length} of ${totalUsers} users`,
+            data: users
+        });
+        
+    }  
 
 //get user by id   (http://localhost:5000/api/users/a@gmail.com)
 export const getOneUser = async (req, res) => {
@@ -54,6 +70,31 @@ export const getOneUser = async (req, res) => {
     return res.status(200).json({
         message: 'User found',
         user: validUser,
+
+    });
+
+};
+
+//user Profile
+export const getMyProfile = async (req, res) => {
+
+    const id  = req.user.id;
+    console.log("hello im runnig")
+    const validUser = await User.findById(id).select('-password');
+    if (!validUser) {
+        return res.status(404).json({ message: "User Dont Found !" })
+    }
+    console.log(typeof validUser);
+
+    return res.status(200).json({
+        message: 'User found',
+        user: {
+            name : validUser.name,
+            email : validUser.email,
+            role : validUser.role,
+            status : validUser.status
+
+        },
 
     });
 

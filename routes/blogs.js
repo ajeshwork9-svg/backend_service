@@ -5,27 +5,26 @@ import protect from "../middlewares/auth.js";
 
 const route = express();
 
-//get all Blogs for admin
-route.get("/getAllBlogs",protect,asyncHandler(getallBlogsController))
+//get all Blogs for admin & filter
+route.get("/",protect,asyncHandler(getsearchBlogsController))
 
 // //get one user
-route.get("/getBlog/:id",protect,asyncHandler(getoneBlogConntroller))
+route.get("/:id",protect,asyncHandler(getoneBlogConntroller))
 
 //filter by category
-route.get("/",protect,asyncHandler(getsearchBlogsController))
+
 // create blog
-route.post("/add",protect,asyncHandler(createBlogController))
+route.post("/",protect,asyncHandler(createBlogController))
 
 
 //update blog                        --->added 14:53
-route.put("/update/:id",protect,asyncHandler(updateController))
+route.patch("/:id",protect,asyncHandler(updateController))
 
 
 //delete blog
-route.delete("/delete/:id",protect,asyncHandler(DeleteBlogController))
+route.delete("/:id",protect,asyncHandler(DeleteBlogController))
             
-//update blogs
-route.get("/",protect,asyncHandler(getsearchBlogsController))
+
 
 //<----
 export default route;
