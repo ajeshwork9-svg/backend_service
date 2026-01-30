@@ -6,7 +6,7 @@ import jwt from "jsonwebtoken"
 //get all userexport
 export const getUser = async (req, res) => {
     
-        let { search, page = 1, limit = 10 } = req.query;
+        let { search, filter ,page = 1, limit = 10 } = req.query;
         
         page = Math.max(1, parseInt(page) || 1);
         limit = Math.max(1, parseInt(limit) || 10);
@@ -25,6 +25,11 @@ export const getUser = async (req, res) => {
                     { email: { $regex: `^${escapedSearchTerm}`, $options: 'i' } }
                 ]
             };
+        }
+
+        if (filter && filter.trim())
+        {
+            query.role = filter.trim()
         }
         
         const [users, countResult] = await Promise.all([
@@ -155,6 +160,11 @@ export const LoginUserController = async (req, res) => {
     if (!existingUser) {
         return res.status(404).json({ message: "No , user with this Username" })
     }
+    console.log("returned from ",existingUser)
+    if (existingUser.status === "0")
+    {
+        return res.status(403).json({message: "You are not allowed!"})
+    }
     const ismatch = await bcrypt.compare(password, existingUser.password)
     if (!ismatch) {
 
@@ -168,12 +178,15 @@ export const LoginUserController = async (req, res) => {
 
     )
 
+
+
     return res.status(200).json({
 
         message: "Login Succesfull",
         success: true,
         token: token,
         id: existingUser.id,
+        name: existingUser.name
 
     })
 
@@ -216,6 +229,52 @@ export const updatePassword = async (req, res) => {
 
 
 }
+//myProfile update
+export const updatemyProfileController = async (req, res) => {
+    const id  = req.user.id;
+    console.log("id is :------",id)
+    const { name, email} = req.body;
+    if (!email) {
+        return res.status(400).json({
+            success: false,
+            message: "Email is required"
+        });
+    }
+    const user = await User.findById(id);
+    if (!user) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found"
+        });
+    }
+    const updatedata = {}
+    if (name) updatedata.name = name 
+    if (email !== user.email)
+    {
+        const checkEmails = await User.findOne({email})
+        if (checkEmails) 
+        {
+            return res.status(403).json({message : "Alerady a user exists with this email !"})
+        }
+        updatedata.email = email
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+        id, 
+        { $set: updatedata },
+        { new: true, runValidators: true }
+    ).select("-password");
+
+    return res.status(200).json({
+        success: true,
+        message: "Profile updated successfully",
+        data: updatedUser
+    });
+
+
+}
+
+
 //Update all fieldss
 export const updateProfileController = async (req, res) => {
     const { id } = req.params;

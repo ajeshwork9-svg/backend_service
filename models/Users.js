@@ -10,7 +10,8 @@ const UserSchema = new Schema(
     role : {type : String, enum : ["user","admin"],default: "user",},
     status : 
     {
-      type : String
+      type : String,
+      default : "1"
     }
   },
   { timestamps: true }

@@ -5,9 +5,9 @@ import Blogs from "../models/blogs.js";
 //create
 
 export const createBlogController = async (req, res) => {
-    const userId = req.user.id;
+    const user = req.user.id;
     const { title, content, category } = req.body;
-    if (!userId) {
+    if (!user) {
         return res.status(404).json({ message: "user not found", success: false })
     }
     if (!title || !content || !category) {
@@ -15,7 +15,7 @@ export const createBlogController = async (req, res) => {
     }
     const blog = await Blogs.create(
         {
-            userId,
+            user,
             category,
             title,
             content,
@@ -91,7 +91,8 @@ export const getsearchBlogsController = async (req, res) => {
                 .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(limit)
-                .lean(),
+                .lean()
+                .populate("user","name"),
             
             Blogs.countDocuments(query)
         ]);
