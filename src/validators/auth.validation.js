@@ -1,12 +1,18 @@
 import {z} from "zod";
 
 export const RegisterSchema = z.object({
-    name: z.string(),
-    email : z.email(),
-    password: z.string(),
-    role : z.string().optional(),
-    status : z.string().optional() 
-})
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email"),
+  password: z.string().min(6).max(50),
+  contactNumber: z
+    .string()
+        .regex(/^\d{10}$/, "Contact number must be exactly 10 digits")
+    .or(z.number().refine((val) => val.toString().length === 10, "Contact number must be exactly 10 digits"))
+    .optional(),
+  bio: z.string().optional(),
+  role: z.string().optional(),
+  status: z.string().optional(),
+});
 
 export const LoginSchema = z.object({
     email : z.email(),

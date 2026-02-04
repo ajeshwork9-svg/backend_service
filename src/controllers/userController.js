@@ -2,7 +2,7 @@ import User from "../models/Users.js"
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 import redisClient from "../../config/redis.client.js"
-import { success } from "zod"
+
 
 
 //get all user
@@ -26,7 +26,7 @@ export const getUser = async (req, res) => {
     //     })
     // }
     console.log("Data doesnt existes")
-    let query = { isDeleted: false };
+    let query = { isDeleted: {$ne : true} };
     let totalUsers;
 
     if (search && search.trim()) {
@@ -111,7 +111,7 @@ export const getOneUser = async (req, res) => {
 export const getMyProfile = async (req, res) => {
 
     const id = req.user.id;
-    console.log("hello im runnig")
+    // console.log("hello im runnig")
     const validUser = await User.findById(id).select('-password');
     if (!validUser) {
         return res.status(404).json({ message: "User Dont Found !" })
@@ -137,7 +137,7 @@ export const getMyProfile = async (req, res) => {
 //create user  (http://localhost:5000/api/users/register)
 export const RegoisterUserController = async (req, res) => {
 
-    const { name, email, password, role, status } = req.body;
+    const { name, email, password,contactNumber, role, status } = req.body;
     if (!email || !password) {
         return res.status(404).json({ message: "Name,Email & Password are required !" })
     }
@@ -159,11 +159,13 @@ export const RegoisterUserController = async (req, res) => {
     {
         return res.status(400).json({ message: "Avatar is required !" })    
     }
+    
 
     const newUser = await User.create({
         name,
         email,
         password: hasshedpswrd,
+        contactNumber,
         role,
         status,
         avatar,
@@ -243,7 +245,7 @@ export const LoginUserController = async (req, res) => {
 export const updatemyProfileController = async (req, res) => {
     const id = req.user.id;
     // console.log("id is :------",id)
-    const { name, email } = req.body;
+    const { name, email, } = req.body;
     if (!email) {
         return res.status(400).json({
             success: false,
@@ -257,7 +259,10 @@ export const updatemyProfileController = async (req, res) => {
             message: "User not found"
         });
     }
+    
+    
     const updatedata = {}
+    
     if (name) updatedata.name = name
     if (email !== user.email) {
         const checkEmails = await User.findOne({ email })
@@ -396,3 +401,51 @@ export const changeMyPassword = async (req, res) => {
 };
 
 
+
+
+export const updateAvatarController = async (req, res) => {
+    const id = req.user.id;
+    let avatar = ""
+    let avatarPublicId = "";
+
+    if (req.file) {
+        avatar = req.file.path;
+        avatarPublicId = req.file.filename
+    }
+
+    if (!avatar && !avatarPublicId) {
+        return res.status(400).json({ message: "Avatar is required !" })
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+        id, {
+            avatar :  avatar,
+            avatarPublicId : avatarPublicId
+        },
+        { new: true, runValidators: true }
+    ).select("-password");  
+     if (!updatedUser){
+        return res.status(404).json({
+            success: false,
+            message: "User not found"
+        });
+    }
+    let cursor = "0";
+    do {
+        const reply = await redisClient.scan(cursor, {
+            MATCH: "users:*",
+            COUNT: 100
+        });
+        cursor = reply.cursor;
+        if (reply.keys.length) {
+            await redisClient.del(...reply.keys)
+        }
+    } while (cursor !== "0");
+
+    return res.status(200).json({
+        success: true,
+        message: "Avatar updated successfully",
+        data: updatedUser
+    })
+    }
+   

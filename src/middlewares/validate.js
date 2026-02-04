@@ -4,9 +4,16 @@ export const validate =
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
+      // console.log(result.error.issues);
+      
+      const errors = result.error.issues.map((err) => ({
+        field: err.path.join("."),
+        message: err.message,
+      }));
+
       return res.status(400).json({
         message: "Invalid request data",
-        errors: result.error.errors,
+        errors: errors,
       });
     }
 

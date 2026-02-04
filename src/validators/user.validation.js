@@ -4,6 +4,8 @@ export const updateuserSchema = z.object({
     name: z.string().optional(),
     email : z.email().optional(),
     password: z.string().optional(),
+    contactNumber: z.string().min(10).max(15).optional(),
+    bio : z.string().optional(),
     role : z.string().optional(),
     status : z.string().optional() , 
 })
