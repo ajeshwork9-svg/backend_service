@@ -1,14 +1,18 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import connectDB from '../config/db.js';
-import userRoute from '../routes/user.js'
-import blogRoute from '../routes/blogs.js'
-import adminRoute from '../routes/admin.route.js'
-import authroute from '../routes/auth.route.js'
-
 dotenv.config();
-connectDB()
+import cloudinary from '../config/cloudnary.config.js';
+import connectDB from '../config/db.js';
+import userRoute from '../src/routes/user.js'
+import blogRoute from '../src/routes/blogs.js'
+import adminRoute from '../src/routes/admin.route.js'
+import authroute from '../src/routes/auth.route.js'
+import { connectRedis } from '../config/redis.client.js';
+
+
+// connectDB();
+
 
 const app = express();
 
@@ -26,17 +30,22 @@ app.get("/",(req,res) =>
 
 app.use("/api/auth", authroute);
 
-app.use("/api/dashboard",adminRoute);
+app.use("/api/admin",adminRoute);
 
 app.use("/api/users",userRoute);
 
 app.use("/api/blogs", blogRoute);
 
-// server
+const startserver = async () => {
+    await connectDB();
+    await connectRedis()
+}
+
+// // server
 // const PORT = process.env.PORT || 5000;
 // app.listen(PORT, () => {
 //   console.log(`Server running on port ${PORT}`);
 // });
 
-
+startserver();
 export default app; // Vercel
