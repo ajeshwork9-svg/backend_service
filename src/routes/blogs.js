@@ -21,7 +21,7 @@ route.get("/:id",protect,asyncHandler(getoneBlogConntroller))
 route.post("/",validate(blogSchema),protect,asyncHandler(createBlogController))
 
 
-//update blog                        --->added 14:53
+//update blog                       
 route.patch("/:id",validate(UpdateblogSchema),protect,asyncHandler(updateController))
 
 

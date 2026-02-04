@@ -2,6 +2,8 @@ import User from "../models/Users.js"
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 import redisClient from "../../config/redis.client.js"
+import { clearCache } from "../../util/cache.handler.js";
+
 
 
 
@@ -227,6 +229,7 @@ export const LoginUserController = async (req, res) => {
         { expiresIn: '7d' }
 
     )
+    clearCache("users");
 
 
 
@@ -245,13 +248,13 @@ export const LoginUserController = async (req, res) => {
 export const updatemyProfileController = async (req, res) => {
     const id = req.user.id;
     // console.log("id is :------",id)
-    const { name, email, } = req.body;
-    if (!email) {
-        return res.status(400).json({
-            success: false,
-            message: "Email is required"
-        });
-    }
+    const { name, email, bio , contactNumber } = req.body;
+    // if (!email) {
+    //     return res.status(400).json({
+    //         success: false,
+    //         message: "Email is required"
+    //     });
+    // }
     const user = await User.findById(id);
     if (!user) {
         return res.status(404).json({
@@ -264,6 +267,8 @@ export const updatemyProfileController = async (req, res) => {
     const updatedata = {}
     
     if (name) updatedata.name = name
+    if (bio) updatedata.bio = bio
+    if (contactNumber) updatedata.contactNumber = contactNumber
     if (email !== user.email) {
         const checkEmails = await User.findOne({ email })
         if (checkEmails) {
@@ -271,12 +276,21 @@ export const updatemyProfileController = async (req, res) => {
         }
         updatedata.email = email
     }
+    
 
     const updatedUser = await User.findByIdAndUpdate(
         id,
         { $set: updatedata },
         { new: true, runValidators: true }
     ).select("-password");
+
+    if (!updatedUser) {
+        return res.status(404).json({
+            success: false, 
+            message: "User not found"
+        });
+    }
+   clearCache("users");
 
     return res.status(200).json({
         success: true,
@@ -347,6 +361,8 @@ export const updateProfileController = async (req, res) => {
         { new: true, runValidators: true }
     ).select("-password");
 
+    clearCache("users");
+
     return res.status(200).json({
         success: true,
         message: "Profile updated successfully",
@@ -393,6 +409,7 @@ export const changeMyPassword = async (req, res) => {
 
     // 4️⃣ Save updated user
     await user.save();
+    clearCache("users");
 
     return res.status(200).json({
         message: "Password updated successfully",
@@ -430,17 +447,7 @@ export const updateAvatarController = async (req, res) => {
             message: "User not found"
         });
     }
-    let cursor = "0";
-    do {
-        const reply = await redisClient.scan(cursor, {
-            MATCH: "users:*",
-            COUNT: 100
-        });
-        cursor = reply.cursor;
-        if (reply.keys.length) {
-            await redisClient.del(...reply.keys)
-        }
-    } while (cursor !== "0");
+    clearCache("users");
 
     return res.status(200).json({
         success: true,

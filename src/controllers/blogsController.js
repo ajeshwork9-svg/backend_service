@@ -1,6 +1,6 @@
 import redisClient from "../../config/redis.client.js";
 import Blogs from "../models/blogs.js";
-
+import { clearCache } from "../../util/cache.handler.js";
 
 
 //create
@@ -27,17 +27,7 @@ export const createBlogController = async (req, res) => {
     // {
     //     await redisClient.del(keys)
     // }
-    let cursor = "0";
-    do {
-        const reply = await redisClient.scan(cursor,{
-            MATCH: "blogs:*",
-            COUNT : 100
-        });
-        cursor = reply.cursor;
-        if (reply.keys.length){
-            await redisClient.del(...reply.keys)
-        }
-    }while(cursor !== "0");
+   clearCache("blogs");
 
     return res.status(200).json({ message: "Saved !", data: blog, success: true })
 
@@ -192,17 +182,7 @@ export const updateController = async (req, res) => {
         return res.status(404).json({ message: "Blog not found", success: false });
     }
 
-    let cursor = "0";
-    do {
-        const reply = await redisClient.scan(cursor,{
-            MATCH: "blogs:*",
-            COUNT : 100
-        });
-        cursor = reply.cursor;
-        if (reply.keys.length){
-            await redisClient.del(...reply.keys)
-        }
-    }while(cursor !== "0");
+    clearCache("blogs");
 
     return res.status(200).json({ message: "Updated", success: true, updated: updatedBlog })
 
@@ -221,17 +201,7 @@ export const DeleteBlogController = async (req, res) => {
         return res.status(404).json({ message: "Blog not found", success: false })
 
     }
-    let cursor = "0";
-    do {
-        const reply = await redisClient.scan(cursor,{
-            MATCH: "blogs:*",
-            COUNT : 100
-        });
-        cursor = reply.cursor;
-        if (reply.keys.length){
-            await redisClient.del(...reply.keys)
-        }
-    }while(cursor !== "0");
+    clearCache("blogs");
 
     return res.status(200).json({ message: 'Blog deleted successfully', data: deletedBlog.title, success: true });
 

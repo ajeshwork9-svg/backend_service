@@ -15,12 +15,12 @@ route.get("/myprofile",protect,asyncHandler(getMyProfile))
 //get all users
 route.get("/profiles",cache("users"),protect,Admin,asyncHandler(getUser))
 
-route.put("/myprofile/update",validate(myprofileSchema),protect,asyncHandler(updatemyProfileController))
+route.patch("/myprofile/update",validate(myprofileSchema),protect,asyncHandler(updatemyProfileController))
 
 route.put("/update/password/myprofile",validate(updatePassSchema),protect,asyncHandler(changeMyPassword))
 
 //update my profile
-route.patch("/myprofile/update/avatar/:id",upload.single("avatar"),protect,asyncHandler(updateAvatarController))
+route.patch("/myprofile/update/myprofile/image",upload.single("avatar"),protect,asyncHandler(updateAvatarController))
 
 //get one user
 route.get("/:id",protect,Admin,asyncHandler(getOneUser))
