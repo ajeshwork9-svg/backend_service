@@ -3,7 +3,7 @@ export const Admin = async(req,res,next) =>
     { try{
         const id = req.user.id
         const user = await User.findById(id)
-        console.log(req.user)
+        //console.log(req.user)
         if (user.role !== "admin")
         {
             return res.status(404).json({message : "This Route is only for admin.",status : false})

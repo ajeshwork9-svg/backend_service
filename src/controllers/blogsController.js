@@ -120,8 +120,8 @@ export const getsearchBlogsController = async (req, res) => {
             success: true,
             data: blogs
         };
-        console.log("cacheKey:", res.locals.cachekey);
-        console.log("response:", response);
+        //console.log("cacheKey:", res.locals.cachekey);
+        //console.log("response:", response);
 
 
         await redisClient.setEx(

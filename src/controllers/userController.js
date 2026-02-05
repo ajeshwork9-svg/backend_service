@@ -1,6 +1,5 @@
 import User from "../models/Users.js"
 import bcrypt from "bcrypt"
-import jwt from "jsonwebtoken"
 import redisClient from "../../config/redis.client.js"
 import { clearCache } from "../../util/cache.handler.js";
 
@@ -21,13 +20,13 @@ export const getUser = async (req, res) => {
 
     // const cacheddata = await redisClient.get(cacheKey);
     // if(cacheddata){
-    //     console.log("Data Existes :-> ",cacheddata )
+    //     //console.log("Data Existes :-> ",cacheddata )
     //     return res.status(200).json({
     //         source: "cache",
     //         ...JSON.parse(cacheddata)
     //     })
     // }
-    console.log("Data doesnt existes")
+    //console.log("Data doesnt existes")
     let query = { isDeleted: {$ne : true} };
     let totalUsers;
 
@@ -98,7 +97,7 @@ export const getOneUser = async (req, res) => {
     if (!validUser) {
         return res.status(404).json({ message: "No user found with this ID" })
     }
-    console.log(typeof validUser);
+    //console.log(typeof validUser);
 
     return res.status(200).json({
         message: 'Success',
@@ -113,12 +112,12 @@ export const getOneUser = async (req, res) => {
 export const getMyProfile = async (req, res) => {
 
     const id = req.user.id;
-    // console.log("hello im runnig")
+    // //console.log("hello im runnig")
     const validUser = await User.findById(id).select('-password');
     if (!validUser) {
         return res.status(404).json({ message: "User Dont Found !" })
     }
-    console.log(typeof validUser);
+    //console.log(typeof validUser);
 
     return res.status(200).json({
         message: 'User found',
@@ -136,118 +135,11 @@ export const getMyProfile = async (req, res) => {
 
 // }
 
-//create user  (http://localhost:5000/api/users/register)
-export const RegoisterUserController = async (req, res) => {
 
-    const { name, email, password,contactNumber, role, status } = req.body;
-    if (!email || !password) {
-        return res.status(404).json({ message: "Name,Email & Password are required !" })
-    }
-    const existingUser = await User.findOne({ email })
-    if (existingUser) {
-        return res.status(409).json({ message: "Alredy a user exists" })
-    }
-    const saltround = 10;
-    const hasshedpswrd = await bcrypt.hash(password, saltround)
-
-    let avatar = ""
-    let avatarPublicId = "";
-
-    if (req.file) {
-        avatar = req.file.path;
-        avatarPublicId = req.file.filename
-    }
-    if (!avatar && !avatarPublicId) 
-    {
-        return res.status(400).json({ message: "Avatar is required !" })    
-    }
-    
-
-    const newUser = await User.create({
-        name,
-        email,
-        password: hasshedpswrd,
-        contactNumber,
-        role,
-        status,
-        avatar,
-        avatarPublicId
-    })
-    console.log("User", newUser)
-    const token = jwt.sign(
-
-        { id: newUser.id },
-        process.env.JWTSECRETKEY,
-        { expiresIn: '7d' }
-
-    )
-    let cursor = "0";
-    do {
-        const reply = await redisClient.scan(cursor, {
-            MATCH: "users:*",
-            COUNT: 100
-        });
-        cursor = reply.cursor;
-        if (reply.keys.length) {
-            await redisClient.del(...reply.keys)
-        }
-    } while (cursor !== "0");
-
-    res.status(201).json({
-
-        message: "Registeration Completed Succesfully",
-        success: true,
-        user: newUser.id,
-    })
-}
-
-
-//login    (http://localhost:5000/api/users/login)
-export const LoginUserController = async (req, res) => {
-
-    const { email, password } = req.body;
-    if (!email || !password) {
-        return res.status(404).json({ message: "Name,Email & Password are required !" })
-    }
-    const existingUser = await User.findOne({ email })
-    if (!existingUser) {
-        return res.status(404).json({ message: "No , user with this Username" })
-    }
-    console.log("returned from ", existingUser)
-    if (existingUser.status === "0") {
-        return res.status(403).json({ message: "You are not allowed!" })
-    }
-    const ismatch = await bcrypt.compare(password, existingUser.password)
-    if (!ismatch) {
-
-        return res.status(404).json({ message: "User or password is wrong !" })
-    }
-    const token = jwt.sign(
-
-        { id: existingUser.id },
-        process.env.JWTSECRETKEY,
-        { expiresIn: '7d' }
-
-    )
-    clearCache("users");
-
-
-
-    return res.status(200).json({
-
-        message: "Login Succesfull",
-        success: true,
-        token: token,
-        id: existingUser.id,
-        name: existingUser.name
-
-    })
-
-}
 
 export const updatemyProfileController = async (req, res) => {
     const id = req.user.id;
-    // console.log("id is :------",id)
+    // //console.log("id is :------",id)
     const { name, email, bio , contactNumber } = req.body;
     // if (!email) {
     //     return res.status(400).json({
@@ -305,7 +197,7 @@ export const updatemyProfileController = async (req, res) => {
 //Update all fieldss
 export const updateProfileController = async (req, res) => {
     const { id } = req.params;
-    const { name, email, password, role, status } = req.body;
+    const { name, email, password, role, status , contactNumber} = req.body;
 
     // Email must always be provided
     if (!email) {
@@ -343,6 +235,7 @@ export const updateProfileController = async (req, res) => {
     if (name) updateData.name = name;
     if (role) updateData.role = role;
     if (status) updateData.status = status;
+    if (contactNumber) updateData.contactNumber = contactNumber;
 
     if (password) {
         if (password.length < 6) {
@@ -417,42 +310,3 @@ export const changeMyPassword = async (req, res) => {
     });
 };
 
-
-
-
-export const updateAvatarController = async (req, res) => {
-    const id = req.user.id;
-    let avatar = ""
-    let avatarPublicId = "";
-
-    if (req.file) {
-        avatar = req.file.path;
-        avatarPublicId = req.file.filename
-    }
-
-    if (!avatar && !avatarPublicId) {
-        return res.status(400).json({ message: "Avatar is required !" })
-    }
-
-    const updatedUser = await User.findByIdAndUpdate(
-        id, {
-            avatar :  avatar,
-            avatarPublicId : avatarPublicId
-        },
-        { new: true, runValidators: true }
-    ).select("-password");  
-     if (!updatedUser){
-        return res.status(404).json({
-            success: false,
-            message: "User not found"
-        });
-    }
-    clearCache("users");
-
-    return res.status(200).json({
-        success: true,
-        message: "Avatar updated successfully",
-        data: updatedUser
-    })
-    }
-   

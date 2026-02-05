@@ -6,7 +6,7 @@ export const cache = (prefix)=>
     {
         // const key = `${prefix}:${JSON.stringify(req.query)}`;
         const key = `${prefix}:${new URLSearchParams(req.query).toString()}`;
-        console.log("Key : ",key)
+        //console.log("Key : ",key)
 
         const cachedData = await redisClient.get(key);
 

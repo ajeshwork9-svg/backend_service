@@ -12,9 +12,9 @@ const storage = new CloudinaryStorage({
         transformation: [{ width: 500, height: 500 }],
     }
 })
-console.log("Details : ", process.env.CLOUDINARY_CLOUD_NAME )
-console.log("Details : ",  process.env.CLOUDINARY_API_KEY)
-console.log("Details : ",process.env.CLOUDINARY_API_SECRET)
+//console.log("Details : ", process.env.CLOUDINARY_CLOUD_NAME )
+//console.log("Details : ",  process.env.CLOUDINARY_API_KEY)
+//console.log("Details : ",process.env.CLOUDINARY_API_SECRET)
 
 
 

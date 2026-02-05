@@ -4,7 +4,7 @@ export const validate =
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
-      // console.log(result.error.issues);
+      // //console.log(result.error.issues);
       
       const errors = result.error.issues.map((err) => ({
         field: err.path.join("."),

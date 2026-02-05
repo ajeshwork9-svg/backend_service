@@ -8,27 +8,19 @@ export const  DashboardStatController = async(req,res) =>
         const totalactiveUsers = await User.countDocuments({status:"1"})
 
 
-        const latestUser = await User.find({})
+        const latestUser = await User.find({ isDeleted: {$ne : true} })
         .select("-password")
         .sort({createdAt : -1})
         .limit(5)
 
 
         
-        const BlogsBycategories = await Blogs.aggregate(
-            [
-                {$group : 
-                    {
-                        _id: "$category",
-                        count : {$sum : 1}
-                    }
-                }
-            ])
+       
         
 
         return res.status(200).json({Message :  "State Deliver Succesfully !", success :true, stats : 
             {
-                totalusers,totalactiveUsers,totalblogs,latestUser,BlogsBycategories
+                totalusers,totalactiveUsers,totalblogs,latestUser
             }
         }
     )}

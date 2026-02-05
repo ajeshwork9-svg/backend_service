@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 
 const protect = (req, res, next) => {
   let token;
-  console.log(req.headers.authorization);
+  //console.log(req.headers.authorization);
 
 
   if (
@@ -21,9 +21,9 @@ const protect = (req, res, next) => {
     req.user = {
     id : decoded.id.toString(),
     };
-    console.log(decoded)
+    //console.log(decoded)
     
-    console.log("userid :",req.user.id)
+    //console.log("userid :",req.user.id)
     next();
   } catch (error) {
     res.status(401).json({ message: 'Token invalid' });
