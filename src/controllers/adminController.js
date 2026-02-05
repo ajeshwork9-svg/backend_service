@@ -7,7 +7,7 @@ export const DeleteUserController = async (req, res) => {
 
     const deletedUser = await User.findByIdAndUpdate(
         id,
-        { $set: { isDeleted: true } },
+        { $set: { isDeleted: true, status: "0" } },
         { new: true }
     ).select("-password");
 

@@ -149,90 +149,55 @@ export const getoneBlogConntroller = async (req, res) => {
 
 //update one
 export const updateController = async (req, res) => {
-    const { id } = req.params;
-    const userid = req.user.id;
-    const user = await User.findById(userid).select("role");
-    if (user.role === "user") {
-        const blog = await Blogs.findById(id).select("user");
-        if (blog.user.toString() !== userid) {
-            return res.status(403).json({ message: "You are not authorized to update this blog", success: false })
-        }
-        const { title, content, category } = req.body;
-        if (!id) {
-            return res.status(404).json(
-                {
-                    message: "No Blog is selected",
-                    succes: false,
-                })
-        }
-        const updateData = {}
-        if (title) {
-            updateData.title = title;
-        };
-        if (content) {
-            updateData.content = content;
-        };
-        if (category) {
-            updateData.category = category;
-        }
-        const updatedBlog = await Blogs.findByIdAndUpdate(
-            id,
+        const { id } = req.params;
+    const userId = req.user.id;
 
-            { $set: updateData },
-            {
-                new: true,
-                runValidators: true
-            }
+    if (!id) {
+      return res.status(400).json({ message: "Blog id is required" });
+    }
 
-        )
-        if (!updatedBlog) {
-            return res.status(404).json({ message: "Blog not found", success: false });
-        }
+    const user = await User.findById(userId).select("role");
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
+    }
 
-        clearCache("blogs");
+    const blog = await Blogs.findById(id).select("user");
+    if (!blog) {
+      return res.status(404).json({ message: "Blog not found" });
+    }
 
-        return res.status(200).json({ message: "Updated", success: true, updated: updatedBlog })
-
+    // ownership check
+    if (user.role === "user" && blog.user.toString() !== userId) {
+      return res.status(403).json({
+        message: "You are not authorized to update this blog",
+        success: false
+      });
     }
 
     const { title, content, category } = req.body;
-    if (!id) {
-        return res.status(404).json(
-            {
-                message: "No Blog is selected",
-                succes: false,
-            })
+
+    const updateData = {};
+    if (title) updateData.title = title;
+    if (content) updateData.content = content;
+    if (category) updateData.category = category;
+
+    if (Object.keys(updateData).length === 0) {
+      return res.status(400).json({ message: "No fields to update" });
     }
-    const updateData = {}
-    if (title) {
-        updateData.title = title;
-    };
-    if (content) {
-        updateData.content = content;
-    };
-    if (category) {
-        updateData.category = category;
-    }
+
     const updatedBlog = await Blogs.findByIdAndUpdate(
-        id,
-
-        { $set: updateData },
-        {
-            new: true,
-            runValidators: true
-        }
-
-    )
-    if (!updatedBlog) {
-        return res.status(404).json({ message: "Blog not found", success: false });
-    }
+      id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    );
 
     clearCache("blogs");
 
-    return res.status(200).json({ message: "Updated", success: true, updated: updatedBlog })
-
-
-
+    return res.status(200).json({
+      message: "Updated",
+      success: true,
+      updated: updatedBlog
+    });
 }
 // Delete One
 export const DeleteBlogController = async (req, res) => {

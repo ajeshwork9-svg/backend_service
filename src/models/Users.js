@@ -21,7 +21,8 @@ const UserSchema = new Schema(
     status : 
     {
       type : String,
-      default : "1"
+      default : "1",
+      enum : ["0","1"]  //0- inactive , 1-active
     },
     isDeleted : {type: Boolean, default: false}
   },
