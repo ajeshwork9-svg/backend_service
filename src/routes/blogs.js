@@ -26,7 +26,7 @@ route.patch("/:id",validate(UpdateblogSchema),protect,asyncHandler(updateControl
 
 
 //delete blog
-route.delete("/:id",protect,asyncHandler(DeleteBlogController))
+route.patch("/delete/:id",protect,asyncHandler(DeleteBlogController))
             
 
 

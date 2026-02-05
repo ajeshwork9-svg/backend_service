@@ -2,7 +2,6 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 dotenv.config();
-import cloudinary from '../config/cloudnary.config.js';
 import connectDB from '../config/db.js';
 import userRoute from '../src/routes/user.js'
 import blogRoute from '../src/routes/blogs.js'
