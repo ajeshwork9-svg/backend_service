@@ -2,6 +2,7 @@ import User from "../models/Users.js"
 import bcrypt from "bcrypt"
 import redisClient from "../../config/redis.client.js"
 import { clearCache } from "../../util/cache.handler.js";
+import { is } from "zod/v4/locales";
 
 
 
@@ -27,12 +28,10 @@ export const getUser = async (req, res) => {
     //     })
     // }
     //console.log("Data doesnt existes")
-    let query = {};
+    let query = {isDeleted: {$ne : true}};
     if (isDeleted === "true") {
         query.isDeleted = true;
-    }else {
-        query.isDeleted = { $ne: true }
-    }
+    } 
     
 
     if (search && search.trim()) {

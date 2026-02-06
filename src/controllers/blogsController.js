@@ -66,14 +66,17 @@ export const getallBlogsController = async (req, res) => {
 //filter and search
 export const getsearchBlogsController = async (req, res) => {
 
-    let { search, filter, page = 1, limit = 10 } = req.query;
+    let { isDeleted, search, filter, page = 1, limit = 10 } = req.query;
 
     // Validate inputs
     page = Math.max(1, parseInt(page) || 1);
     limit = Math.max(1, parseInt(limit) || 10);
     const skip = (page - 1) * limit;
 
-    const query = { isDeleted: { $ne: true } };
+    let query = {isDeleted: {$ne : true}};
+    if (isDeleted === "true") {
+        query.isDeleted = true;
+    } 
 
     // Text search 
     if (search && search.trim()) {
