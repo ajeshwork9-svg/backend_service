@@ -10,7 +10,7 @@ import { clearCache } from "../../util/cache.handler.js";
 export const getUser = async (req, res) => {
 
 
-    let { search, filter, page = 1, limit = 10 } = req.query;
+    let { isDeleted,search, filter, page = 1, limit = 10 } = req.query;
     page = Math.max(1, parseInt(page) || 1);
     limit = Math.max(1, parseInt(limit) || 10);
     const skip = (page - 1) * limit;
@@ -27,8 +27,13 @@ export const getUser = async (req, res) => {
     //     })
     // }
     //console.log("Data doesnt existes")
-    let query = { isDeleted: {$ne : true} };
-    let totalUsers;
+    let query = {};
+    if (isDeleted === "true") {
+        query.isDeleted = true;
+    }else {
+        query.isDeleted = { $ne: true }
+    }
+    
 
     if (search && search.trim()) {
         const searchTerm = search.trim();
