@@ -83,7 +83,7 @@ export const LoginUserController = async (req, res) => {
     }
     const token = jwt.sign(
 
-        { id: existingUser.id },
+        { id: existingUser.id , role: existingUser.role},
         process.env.JWTSECRETKEY,
         { expiresIn: '7d' }
 
