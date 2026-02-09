@@ -135,13 +135,13 @@ export const UpdateInBulkBlogs = async (req, res) => {
             updatedData = {
                 isDeleted: true,
             }
-            message = "Blog(s) deleted successfully"
+            message = "Blogs deleted successfully"
             break;
         case "restore":
             updatedData = {
                 isDeleted: false
             }
-            message = "Blog(s) restored successfully"
+            message = "Blogs restored successfully"
             break;
         default:
             return res.status(400).json({

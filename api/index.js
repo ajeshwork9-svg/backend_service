@@ -3,9 +3,9 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 dotenv.config();
 import connectDB from '../config/db.js';
-import passport from 'passport';
-import GoogleStrategy from 'passport-google-oauth20';
-import session from'express-session';
+// import passport from 'passport';
+// import GoogleStrategy from 'passport-google-oauth20';
+// import session from'express-session';
 import userRoute from '../src/routes/user.js'
 import blogRoute from '../src/routes/blogs.js'
 import adminRoute from '../src/routes/admin.route.js'
@@ -21,14 +21,14 @@ const app = express();
 // middleware
 app.use(cors());
 app.use(express.json());
-app.use(session({
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: true
-}));
+// app.use(session({
+//     secret: process.env.SESSION_SECRET,
+//     resave: false,
+//     saveUninitialized: true
+// }));
 
-app.use(passport.initialize());
-app.use(passport.session());
+// app.use(passport.initialize());
+// app.use(passport.session());
 
 
 
