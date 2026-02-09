@@ -205,7 +205,7 @@ export const updateController = async (req, res) => {
 
 //Status Delete or Restore
 export const UpdateStatusBlog = async (req, res) => {
-    try {
+    
         const blogId = req.params.id;
         const userId = req.user.id;
         const userRole = req.user.role; // Assuming role is in req.user
@@ -261,7 +261,6 @@ export const UpdateStatusBlog = async (req, res) => {
 
         // Clear cache
         clearCache("blogs");
-        clearCache(`blog:${blogId}`);
 
         return res.status(200).json({ 
             message, 
@@ -269,19 +268,5 @@ export const UpdateStatusBlog = async (req, res) => {
             success: true 
         });
 
-    } catch (error) {
-        console.error(`Error in blog ${req.query.action}:`, error);
-        
-        if (error.name === 'CastError') {
-            return res.status(400).json({ 
-                message: "Invalid blog ID", 
-                success: false 
-            });
-        }
-
-        return res.status(500).json({ 
-            message: "Internal server error", 
-            success: false 
-        });
-    }
+   
 };

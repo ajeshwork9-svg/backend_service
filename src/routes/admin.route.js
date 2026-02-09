@@ -1,6 +1,6 @@
 import express from "express";
 import { DashboardStatController} from "../controllers/dashboardController.js";
-import { UserStatusController, deleteUsersInBulk , deleteInBulkBlogs } from "../controllers/adminController.js";
+import { UserStatusController, UpdateUsersInBulk , UpdateInBulkBlogs } from "../controllers/adminController.js";
 import { asyncHandler } from "../../util/async-handler.js";
 import protect from "../middlewares/auth.js";
 import { Admin } from "../middlewares/admin.js";
@@ -11,14 +11,15 @@ const route = express();
 route.get("/stats",protect,Admin,asyncHandler(DashboardStatController));
 //update role
 
-//delete bulk users
-route.patch("/delete/many",protect,Admin, asyncHandler(deleteUsersInBulk))
+//(delete/restore) bulk users
+route.patch("/update/users/status/:action",protect,Admin, asyncHandler(UpdateUsersInBulk))
 
-//delete bulk blogs
-route.patch("/delete/blogs",protect,Admin, asyncHandler(deleteInBulkBlogs))
+//(delete/restore) bulk blogs
+route.patch("/update/blogs/:action",protect,Admin, asyncHandler(UpdateInBulkBlogs))
 
-//delete or restore user
+//(delete or restore) 1 user
 route.patch("/user/status/:id/:action",protect,Admin,asyncHandler(UserStatusController))
+
 
 
 export default route;
