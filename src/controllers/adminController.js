@@ -1,42 +1,63 @@
 import User from "../models/Users.js";
-import  Blogs from "../models/blogs.js"
+import Blogs from "../models/blogs.js"
 import { clearCache } from "../../util/cache.handler.js";
 
 
 
-export const DeleteUserController = async (req, res) => {
-    const id = req.params.id
+export const UserStatusController = async (req, res) => {
+    const { id, action } = req.params
 
+     if (!id) {
+            return res.status(400).json({ 
+                message: "User ID is required", 
+                success: false 
+            });
+        }
+    if(!action || !["delete", "restore"].includes(action)){
+        return res.status(400).json({
+            message : "Action must be either 'delete' or 'restore'",
+            success : false
+        })
+    }
+    let updatedData;
+    let message;
 
-    const deletedUser = await User.findByIdAndUpdate(
+    if (action ===  "restore"){
+        updatedData = { isDeleted : false, status : "1"}
+        message = "User restored successfully"
+    } else {
+        updatedData = { isDeleted :  true ,  status : "0"}
+        message = "User deleted successfully"
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
         id,
-        { $set: { isDeleted: true, status: "0" } },
-        { new: true }
-    ).select("-password");
+        { $set : updatedData},
+        { new : true }
+    ).select("name isDeleted status")
 
-    if (!deletedUser) {
+    if (!updatedUser) {
 
         return res.status(404).json({ message: "User not found", success : false })
-
     }
-    let cursor = "0";
     clearCache("users")
-    
-    return res.status(200).json({ message: 'User deleted successfully', data: deletedUser, success : true });
-
+    return res.status(200).json({ message, data: updatedUser, success : true })
 }
+
+
+
 
 
 //delete data in bulk
 export const deleteUsersInBulk = async (req, res) => {
-    
-    const {ids} = req.body;
-    
-    if (!ids || !Array.isArray(ids) || ids.length === 0){
-        return res.status(400).json({ message: "Please provide an array of user IDs to delete", success : false })
+
+    const { ids } = req.body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ message: "Please provide an array of user IDs to delete", success: false })
     }
 
-    
+
     const result = await User.updateMany(
         { _id: { $in: ids } },
         { $set: { isDeleted: true, status: "0" } },
@@ -47,7 +68,7 @@ export const deleteUsersInBulk = async (req, res) => {
         return res.status(404).json({ message: "No users found to delete" })
     }
     clearCache("users")
-    return res.status(200).json({message: `${result.modifiedCount} user(s) deleted successfully`, success : true })
+    return res.status(200).json({ message: `${result.modifiedCount} user(s) deleted successfully`, success: true })
 }
 
 
@@ -56,14 +77,14 @@ export const deleteUsersInBulk = async (req, res) => {
 
 //delete blogs in bulk
 export const deleteInBulkBlogs = async (req, res) => {
-    
-    const {ids} = req.body;
- 
-    if (!ids || !Array.isArray(ids) || ids.length === 0){
-        return res.status(400).json({ message: "Please provide an array of blog IDs to delete" , success : false })
+
+    const { ids } = req.body;
+
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ message: "Please provide an array of blog IDs to delete", success: false })
     }
 
-    
+
     const result = await Blogs.updateMany(
         { _id: { $in: ids } },
         { $set: { isDeleted: true, status: "0" } },
@@ -71,8 +92,9 @@ export const deleteInBulkBlogs = async (req, res) => {
     ).select("title category");
     // console.log(result);
     if (result.modifiedCount === 0) {
-        return res.status(404).json({ message: "No blogs found to delete", success : false })
+        return res.status(404).json({ message: "No blogs found to delete", success: false })
     }
     clearCache("blogs")
-    return res.status(200).json({message: `${result.modifiedCount} blog(s) deleted successfully`, success : true })
+    return res.status(200).json({ message: `${result.modifiedCount} blog(s) deleted successfully`, success: true })
 }
+

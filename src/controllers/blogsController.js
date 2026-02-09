@@ -143,7 +143,7 @@ export const getsearchBlogsController = async (req, res) => {
 export const getoneBlogConntroller = async (req, res) => {
     const id = req.params.id;
 
-    const blog = await Blogs.findOne({ _id: id, isDeleted: { $ne: true } }).populate("user", "name");
+    const blog = await Blogs.findOne({ _id: id }).populate("user", "name");
     if (!blog) {
         return res.status(404).json({ message: "Blog not found", success: false })
     }
@@ -202,44 +202,86 @@ export const updateController = async (req, res) => {
       updated: updatedBlog
     });
 }
-// Delete One
-export const DeleteBlogController = async (req, res) => {
-    const blogId = req.params.id
-    const userid = req.user.id;
-    const user = await User.findById(userid).select("role");
-    if (user.role === "user") {
-        const blog = await Blogs.findById(blogId).select("user");
-        if (blog.user.toString() !== userid) {
-            return res.status(403).json({ message: "You are not authorized to delete this blog", success: false })
+
+//Status Delete or Restore
+export const UpdateStatusBlog = async (req, res) => {
+    try {
+        const blogId = req.params.id;
+        const userId = req.user.id;
+        const userRole = req.user.role; // Assuming role is in req.user
+        const action = req.params.action; // "delete" or "restore"
+
+        // Validate action
+        if (!action || !["delete", "restore"].includes(action)) {
+            return res.status(400).json({ 
+                message: "Invalid action. Use 'delete' or 'restore'", 
+                success: false 
+            });
         }
-        const deletedBlog = await Blogs.findByIdAndUpdate(
+
+        // Determine update data
+        const updatedData = action === "delete" 
+            ? { isDeleted: true, deletedAt: new Date() }
+            : { isDeleted: false, restoredAt: new Date() };
+        
+        const message = action === "delete" 
+            ? "Blog deleted successfully" 
+            : "Blog restored successfully";
+
+        // Find blog first to check ownership
+        const blog = await Blogs.findById(blogId);
+        if (!blog) {
+            return res.status(404).json({ 
+                message: "Blog not found", 
+                success: false 
+            });
+        }
+
+        // Authorization check
+        if (userRole === "user" && blog.user.toString() !== userId) {
+            return res.status(403).json({ 
+                message: "You are not authorized to modify this blog", 
+                success: false 
+            });
+        }
+
+        // Update the blog
+        const updatedBlog = await Blogs.findByIdAndUpdate(
             blogId,
-            { $set: { isDeleted: true } },
-            { new: true })
-            .select("title");
-        if (!deletedBlog) {
+            { $set: updatedData },
+            { new: true }
+        ).select("title isDeleted updatedAt");
 
-            return res.status(404).json({ message: "Blog not found", success: false })
+        if (!updatedBlog) {
+            return res.status(404).json({ 
+                message: "Blog not found", 
+                success: false 
+            });
         }
+
+        // Clear cache
         clearCache("blogs");
-        return res.status(200).json({ message: 'Blog deleted successfully', data: deletedBlog.title, success: true });
+        clearCache(`blog:${blogId}`);
+
+        return res.status(200).json({ 
+            message, 
+            data: updatedBlog, 
+            success: true 
+        });
+
+    } catch (error) {
+        console.error(`Error in blog ${req.query.action}:`, error);
+        
+        if (error.name === 'CastError') {
+            return res.status(400).json({ 
+                message: "Invalid blog ID", 
+                success: false 
+            });
+        }
+
+        return res.status(500).json({ 
+            message: "Internal server error", 
+            success: false 
+        });
     }
-
-
-    const deletedBlog = await Blogs.findByIdAndUpdate(
-        blogId,
-        { $set: { isDeleted: true } },
-        { new: true })
-        .select("title");
-
-    if (!deletedBlog) {
-
-        return res.status(404).json({ message: "Blog not found", success: false })
-
-    }
-    clearCache("blogs");
-
-    return res.status(200).json({ message: 'Blog deleted successfully', data: deletedBlog.title, success: true });
-
-
-}
+};

@@ -1,5 +1,5 @@
 import express from "express";
-import { createBlogController,getsearchBlogsController, getoneBlogConntroller, updateController, DeleteBlogController,getallBlogsController} from "../controllers/blogsController.js";
+import { createBlogController,getsearchBlogsController, getoneBlogConntroller, updateController, UpdateStatusBlog,getallBlogsController} from "../controllers/blogsController.js";
 import { asyncHandler } from "../../util/async-handler.js";
 import protect from "../middlewares/auth.js";
 import { validate } from "../middlewares/validate.js";
@@ -20,13 +20,15 @@ route.get("/:id",protect,asyncHandler(getoneBlogConntroller))
 // create blog
 route.post("/",validate(blogSchema),protect,asyncHandler(createBlogController))
 
+//delete blog
+route.patch("/update/:id/:action",protect,asyncHandler(UpdateStatusBlog))
+
 
 //update blog                       
 route.patch("/:id",validate(UpdateblogSchema),protect,asyncHandler(updateController))
 
 
-//delete blog
-route.patch("/delete/:id",protect,asyncHandler(DeleteBlogController))
+
             
 
 
