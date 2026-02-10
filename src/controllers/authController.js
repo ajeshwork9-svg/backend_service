@@ -5,6 +5,25 @@ import redisClient from "../../config/redis.client.js"
 import { clearCache } from "../../util/cache.handler.js";
 
 
+export const googleAuthCallback = async (req, res) => {
+    //GENERATE JWT TOKEN
+    const token = jwt.sign(
+        { id: req.user.id, role: req.user.role },process.env.JWTSECRETKEY,
+        { expiresIn: '7d' }
+    );
+
+
+
+    res.status(200).json({
+        message: "Login Successful",
+        success: true,
+        token: token
+})
+}
+
+
+
+
 //create user  (http://localhost:5000/api/users/register)
 export const RegoisterUserController = async (req, res) => {
 

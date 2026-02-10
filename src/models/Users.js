@@ -5,8 +5,9 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 const UserSchema = new Schema(
   {
     name : {type: String, required:true},
+    googleId : {type: String, unique : true, sparse: true},
     email: { type: String, required: true, unique: true },
-    password: {type: String, required:true},
+    password: {type: String, required:function() { return !this.googleId}},
     contactNumber: {type: String, default: "", unique : true},
     bio : {type: String, default: ""},
     avatar: {

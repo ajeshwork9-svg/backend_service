@@ -6,9 +6,18 @@ import { RegisterSchema , LoginSchema} from "../validators/auth.validation.js";
 import protect from "../middlewares/auth.js";
 import { Admin } from "../middlewares/admin.js";
 import upload from "../middlewares/upload.middelware.js";
+import passport from "passport";
+import {googleAuthCallback} from "../controllers/authController.js";
 const route = express();
 
 
+route.get('/google', passport.authenticate('google',{scope : [`profile`, `email`]}));
+
+// Google callback
+route.get('/google/callback', 
+  passport.authenticate('google', { session: false, failureRedirect: '/login' }),
+  googleAuthCallback
+);
 
 route.post("/register",upload.single("avatar"),validate(RegisterSchema),protect,Admin,asyncHandler(RegoisterUserController))
 
