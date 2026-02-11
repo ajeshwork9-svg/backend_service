@@ -8,6 +8,7 @@ import userRoute from '../src/routes/user.js'
 import blogRoute from '../src/routes/blogs.js'
 import adminRoute from '../src/routes/admin.route.js'
 import authroute from '../src/routes/auth.route.js'
+import loginHistoryRoute from '../src/routes/loginHistory.js'
 import { connectRedis } from '../config/redis.client.js';
 import passport from 'passport';
 import '../config/passport.js'
@@ -40,6 +41,7 @@ app.use("/api/admin",adminRoute);
 app.use("/api/users",userRoute);
 
 app.use("/api/blogs", blogRoute);
+app.use("/api/loginHistory", loginHistoryRoute);
 
 const startserver = async () => {
     await connectDB();

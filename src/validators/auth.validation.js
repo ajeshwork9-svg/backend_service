@@ -17,4 +17,8 @@ export const RegisterSchema = z.object({
 export const LoginSchema = z.object({
     email : z.email(),
     password: z.string(), 
+    latitude: z.number().nullable().optional(),
+    longitude: z.number().nullable().optional(),
+    device: z.string().optional(),
+    ipAddress: z.string().optional(),
 })
