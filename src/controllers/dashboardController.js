@@ -11,12 +11,7 @@ export const  DashboardStatController = async(req,res) =>
         const latestUser = await User.find({ isDeleted: {$ne : true} })
         .select("-password")
         .sort({createdAt : -1})
-        .limit(5)
-
-
-        
-       
-        
+        .limit(5)       
 
         return res.status(200).json({Message :  "State Deliver Succesfully !", success :true, stats : 
             {
